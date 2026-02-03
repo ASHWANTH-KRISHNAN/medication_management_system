@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MediTrack{% endblock %}
+
+{% block extra_head %}
+<style>
+.medication-card {
+    transition: transform 0.2s ease-in-out;
+}
+.medication-card:hover {
+    transform: translateY(-2px);
+}
+.time-badge {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.status-badge {
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Header -->
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>
+                <i class="fas fa-tachometer-alt me-2"></i>Medication Dashboard
+            </h2>
+            <div class="text-muted">
+                <i class="fas fa-calendar-day me-1"></i>
+                {{ moment().format('dddd, MMMM Do YYYY') if moment else 'Today' }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Schedule -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Today's Medication Schedule
+                </h5>
+                <span class="badge bg-primary">{{ today_schedule|length }} medications</span>
+            </div>
+            <div class="card-body">
+                {% if today_schedule %}
+                    <div class="row g-3">
+                        {% for item in today_schedule %}
+                        <div class="col-md-6">
+                            <div class="card medication-card h-100 
+                                {% if item.is_past %}border-secondary{% elif item.is_upcoming %}border-warning{% else %}border-light{% endif %}">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">{{ item.medication.name }}</h6>
+                                        <span class="badge time-badge 
+                                            {% if item.is_past %}bg-secondary{% elif item.is_upcoming %}bg-warning text-dark{% else %}bg-light text-dark{% endif %}">
+                                            {{ item.time }}
+                                        </span>
+                                    </div>
+                                    
+                                    <p class="card-text text-muted mb-2">
+                                        <i class="fas fa-prescription-bottle me-1"></i>
+                                        {{ item.medication.dosage }}
+                                    </p>
+                                    
+                                    {% if item.patient %}
+                                    <p class="card-text text-muted mb-2">
+                                        <i class="fas fa-user me-1"></i>
+                                        {{ item.patient.name }}
+                                    </p>
+                                    {% endif %}
+                                    
+                                    {% if item.medication.instructions %}
+                                    <p class="card-text small text-muted mb-3">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        {{ item.medication.instructions }}
+                                    </p>
+                                    {% endif %}
+                                    
+                                    <div class="d-flex gap-2">
+                                        {% if not item.is_past %}
+                                        <a href="{{ url_for('take_medication', medication_id=item.medication.id) }}" 
+                                           class="btn btn-success btn-sm">
+                                            <i class="fas fa-check me-1"></i>Taken
+                                        </a>
+                                        <a href="{{ url_for('skip_medication', medication_id=item.medication.id) }}" 
+                                           class="btn btn-outline-warning btn-sm">
+                                            <i class="fas fa-times me-1"></i>Skip
+                                        </a>
+                                        {% else %}
+                                        <span class="badge bg-secondary status-badge">Past due</span>
+                                        {% endif %}
+                                        
+                                        {% if item.is_upcoming %}
+                                        <span class="badge bg-warning text-dark status-badge">
+                                            <i class="fas fa-bell me-1"></i>Upcoming
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-check fa-3x mb-3"></i>
+                        <h5>No medications scheduled for today</h5>
+                        <p>Great job staying on top of your medication schedule!</p>
+                        <a href="{{ url_for('new_prescription') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add New Prescription
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Low Stock Alert -->
+        {% if low_stock_medications %}
+        <div class="card mb-4 border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Low Stock Alert
+                </h6>
+            </div>
+            <div class="card-body">
+                {% for medication in low_stock_medications %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <strong>{{ medication.name }}</strong>
+                        <br>
+                        <small class="text-muted">{{ medication.current_quantity }} remaining</small>
+                    </div>
+                    <span class="badge bg-warning text-dark">
+                        {{ ((medication.current_quantity / medication.total_quantity) * 100)|round|int }}%
+                    </span>
+                </div>
+                {% if not loop.last %}<hr class="my-2">{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Stats -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Quick Stats
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ today_schedule|length }}</h4>
+                        <small class="text-muted">Today's Meds</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-warning">{{ low_stock_medications|length }}</h4>
+                        <small class="text-muted">Low Stock</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('new_prescription') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>New Prescription
+                    </a>
+                    <a href="{{ url_for('new_patient') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>New Patient
+                    </a>
+                    <a href="{{ url_for('medication_history') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-history me-2"></i>View History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

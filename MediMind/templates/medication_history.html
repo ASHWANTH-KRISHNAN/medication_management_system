@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Medication History - MediTrack{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-history me-2"></i>Medication History
+            </h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Medication Log
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Patient</th>
+                                    <th>Medication</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in history %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>{{ item.entry.taken_at.strftime('%b %d, %Y') }}</strong>
+                                        </div>
+                                        <small class="text-muted">{{ item.entry.taken_at.strftime('%I:%M %p') }}</small>
+                                    </td>
+                                    <td>
+                                        {% if item.patient %}
+                                            <div>
+                                                <i class="fas fa-user me-1"></i>{{ item.patient.name }}
+                                            </div>
+                                            <small class="text-muted">Age: {{ item.patient.age }}</small>
+                                        {% else %}
+                                            <span class="text-muted">Unknown Patient</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.medication %}
+                                            <div>
+                                                <strong>{{ item.medication.name }}</strong>
+                                            </div>
+                                            <small class="text-muted">{{ item.medication.dosage }}</small>
+                                        {% else %}
+                                            <span class="text-muted">Unknown Medication</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.entry.status == 'taken' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Taken
+                                            </span>
+                                        {% elif item.entry.status == 'skipped' %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-times me-1"></i>Skipped
+                                            </span>
+                                        {% elif item.entry.status == 'missed' %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation me-1"></i>Missed
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ item.entry.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.entry.notes %}
+                                            {{ item.entry.notes }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-clipboard-list fa-4x mb-3"></i>
+                        <h4>No medication history found</h4>
+                        <p>Start taking medications to see your history here.</p>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                            <i class="fas fa-tachometer-alt me-1"></i>Go to Dashboard
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if history %}
+        <!-- Summary Stats -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ history | selectattr('entry.status', 'equalto', 'taken') | list | length }}</h3>
+                        <p class="mb-0">Medications Taken</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body text-center">
+                        <h3>{{ history | selectattr('entry.status', 'equalto', 'skipped') | list | length }}</h3>
+                        <p class="mb-0">Medications Skipped</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ history | length }}</h3>
+                        <p class="mb-0">Total Entries</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

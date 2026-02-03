@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Patient - MediTrack{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Add New Patient
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <!-- Full Name -->
+                        <div class="col-12">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-user me-1"></i>Full Name *
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                            <div class="invalid-feedback">
+                                Please provide a valid name.
+                            </div>
+                        </div>
+
+                        <!-- Age and Gender -->
+                        <div class="col-md-6">
+                            <label for="age" class="form-label">
+                                <i class="fas fa-birthday-cake me-1"></i>Age *
+                            </label>
+                            <input type="number" class="form-control" id="age" name="age" min="0" max="150" required>
+                            <div class="invalid-feedback">
+                                Please provide a valid age.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="gender" class="form-label">
+                                <i class="fas fa-venus-mars me-1"></i>Gender *
+                            </label>
+                            <select class="form-select" id="gender" name="gender" required>
+                                <option value="">Choose...</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Please select a gender.
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="col-12">
+                            <label for="contact" class="form-label">
+                                <i class="fas fa-phone me-1"></i>Contact Number *
+                            </label>
+                            <input type="tel" class="form-control" id="contact" name="contact" required>
+                            <div class="invalid-feedback">
+                                Please provide a valid contact number.
+                            </div>
+                        </div>
+
+                        <!-- Emergency Contact -->
+                        <div class="col-12">
+                            <label for="emergency_contact" class="form-label">
+                                <i class="fas fa-phone-square-alt me-1"></i>Emergency Contact
+                            </label>
+                            <input type="tel" class="form-control" id="emergency_contact" name="emergency_contact">
+                            <div class="form-text">Optional emergency contact number</div>
+                        </div>
+
+                        <!-- Medical Conditions -->
+                        <div class="col-12">
+                            <label for="medical_conditions" class="form-label">
+                                <i class="fas fa-notes-medical me-1"></i>Medical Conditions
+                            </label>
+                            <textarea class="form-control" id="medical_conditions" name="medical_conditions" rows="3" 
+                                    placeholder="Any existing medical conditions, allergies, or important medical history..."></textarea>
+                            <div class="form-text">Optional but recommended for better care</div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Create Patient
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}
